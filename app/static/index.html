@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AURA - Real-Time Facial Expression Analyzer</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Plus+Jakarta+Sans:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom Style -->
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="background-decor">
+        <div class="glow-orb orb-1"></div>
+        <div class="glow-orb orb-2"></div>
+        <div class="glow-orb orb-3"></div>
+    </div>
+
+    <div class="container">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="brand">
+                <i class="fa-solid fa-brain-circuit logo-icon"></i>
+                <div class="brand-text">
+                    <h1>AURA</h1>
+                    <p>Facial Emotion Analysis Dashboard</p>
+                </div>
+            </div>
+            <div class="system-status">
+                <div class="status-pill" id="status-cnn">
+                    <span class="status-dot"></span>
+                    CNN Model: <span class="status-label">Checking...</span>
+                </div>
+            </div>
+        </header>
+
+        <main class="dashboard-grid">
+            <!-- Left Panel: Input & Processing -->
+            <section class="panel glass-panel input-panel">
+                <div class="panel-header">
+                    <h2><i class="fa-solid fa-video"></i> Capture Input</h2>
+                    <div class="tab-switch">
+                        <button class="tab-btn active" data-tab="webcam">
+                            <i class="fa-solid fa-camera"></i> Live Webcam
+                        </button>
+                        <button class="tab-btn" data-tab="upload">
+                            <i class="fa-solid fa-file-arrow-up"></i> Upload Image
+                        </button>
+                    </div>
+                </div>
+
+                <div class="panel-content">
+                    <!-- Tab Webcam -->
+                    <div class="tab-content active" id="tab-webcam">
+                        <div class="video-container">
+                            <video id="webcam-video" autoplay playsinline muted></video>
+                            <canvas id="detection-canvas"></canvas>
+                            <div class="webcam-fallback" id="webcam-placeholder">
+                                <i class="fa-solid fa-video-slash"></i>
+                                <p>Camera feed is inactive</p>
+                                <button class="btn btn-primary start-cam-btn" id="btn-start-webcam">
+                                    <i class="fa-solid fa-play"></i> Start Camera
+                                </button>
+                            </div>
+                            <div class="scanner-line" id="video-scanner"></div>
+                        </div>
+                        <div class="controls-row">
+                            <button class="btn btn-danger stop-cam-btn" id="btn-stop-webcam" disabled>
+                                <i class="fa-solid fa-stop"></i> Stop Feed
+                            </button>
+                            <button class="btn btn-secondary" id="btn-snapshot" disabled>
+                                <i class="fa-solid fa-camera-retro"></i> Capture Snapshot
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Tab Upload -->
+                    <div class="tab-content" id="tab-upload">
+                        <div class="upload-dropzone" id="dropzone">
+                            <input type="file" id="file-input" accept="image/*" style="display: none;">
+                            <div class="dropzone-inner" id="dropzone-prompt">
+                                <i class="fa-solid fa-cloud-arrow-up"></i>
+                                <h3>Drag & Drop file here</h3>
+                                <p>Supports JPG, PNG, WEBP files</p>
+                                <button class="btn btn-outline" onclick="document.getElementById('file-input').click()">
+                                    Browse Files
+                                </button>
+                            </div>
+                            <div class="upload-preview-container" id="upload-preview-wrapper" style="display: none;">
+                                <img id="upload-preview-img" alt="Preview">
+                                <canvas id="upload-canvas"></canvas>
+                            </div>
+                        </div>
+                        <div class="controls-row" id="upload-controls" style="display: none;">
+                            <button class="btn btn-outline" id="btn-clear-upload">
+                                <i class="fa-solid fa-trash"></i> Clear Image
+                            </button>
+                            <button class="btn btn-primary" id="btn-analyze-upload">
+                                <i class="fa-solid fa-magnifying-glass-chart"></i> Analyze Image
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Right Panel: Diagnostics & Analysis -->
+            <section class="panel glass-panel results-panel">
+                <div class="panel-header">
+                    <h2><i class="fa-solid fa-chart-pie"></i> Diagnostic Insights</h2>
+                    <div class="model-badge">
+                        <i class="fa-solid fa-microchip"></i> Custom CNN
+                    </div>
+                </div>
+
+                <div class="panel-content results-content">
+                    <!-- Primary Emotion Card -->
+                    <div class="primary-emotion-card">
+                        <div class="emotion-emoji" id="main-emoji">🤖</div>
+                        <div class="emotion-details">
+                            <span class="label">Detected Emotion</span>
+                            <h3 id="main-emotion-name">Standby</h3>
+                            <div class="confidence-badge">
+                                Confidence: <span id="main-confidence">0%</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Confidence Bars list -->
+                    <div class="probabilities-container">
+                        <h4>Emotion Probability Map</h4>
+                        <div class="prob-bars-list">
+                            <div class="prob-row" data-emotion="happy">
+                                <div class="prob-header">
+                                    <span class="prob-name"><span class="emoji">😊</span> Happy</span>
+                                    <span class="prob-val">0%</span>
+                                </div>
+                                <div class="prob-bar-track">
+                                    <div class="prob-bar-fill c-happy" style="width: 0%"></div>
+                                </div>
+                            </div>
+                            <div class="prob-row" data-emotion="neutral">
+                                <div class="prob-header">
+                                    <span class="prob-name"><span class="emoji">😐</span> Neutral</span>
+                                    <span class="prob-val">0%</span>
+                                </div>
+                                <div class="prob-bar-track">
+                                    <div class="prob-bar-fill c-neutral" style="width: 0%"></div>
+                                </div>
+                            </div>
+                            <div class="prob-row" data-emotion="surprise">
+                                <div class="prob-header">
+                                    <span class="prob-name"><span class="emoji">😮</span> Surprise</span>
+                                    <span class="prob-val">0%</span>
+                                </div>
+                                <div class="prob-bar-track">
+                                    <div class="prob-bar-fill c-surprise" style="width: 0%"></div>
+                                </div>
+                            </div>
+                            <div class="prob-row" data-emotion="sad">
+                                <div class="prob-header">
+                                    <span class="prob-name"><span class="emoji">😢</span> Sad</span>
+                                    <span class="prob-val">0%</span>
+                                </div>
+                                <div class="prob-bar-track">
+                                    <div class="prob-bar-fill c-sad" style="width: 0%"></div>
+                                </div>
+                            </div>
+                            <div class="prob-row" data-emotion="angry">
+                                <div class="prob-header">
+                                    <span class="prob-name"><span class="emoji">😠</span> Angry</span>
+                                    <span class="prob-val">0%</span>
+                                </div>
+                                <div class="prob-bar-track">
+                                    <div class="prob-bar-fill c-angry" style="width: 0%"></div>
+                                </div>
+                            </div>
+                            <div class="prob-row" data-emotion="fear">
+                                <div class="prob-header">
+                                    <span class="prob-name"><span class="emoji">😨</span> Fear</span>
+                                    <span class="prob-val">0%</span>
+                                </div>
+                                <div class="prob-bar-track">
+                                    <div class="prob-bar-fill c-fear" style="width: 0%"></div>
+                                </div>
+                            </div>
+                            <div class="prob-row" data-emotion="disgust">
+                                <div class="prob-header">
+                                    <span class="prob-name"><span class="emoji">🤢</span> Disgust</span>
+                                    <span class="prob-val">0%</span>
+                                </div>
+                                <div class="prob-bar-track">
+                                    <div class="prob-bar-fill c-disgust" style="width: 0%"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Statistics / Info -->
+                    <div class="info-alert" id="demo-mode-alert" style="display: none;">
+                        <i class="fa-solid fa-circle-info"></i>
+                        <div>
+                            <strong>Demo Mode Active:</strong> 
+                            The server is generating simulated emotion estimates because the Keras model file was not found locally.
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Portfolio Footer -->
+        <footer class="app-footer">
+            <p>Designed for Portfolio Showcase &bull; Neural Network models: Custom CNN (64.5% Val Acc) &amp; MobileNetV2</p>
+        </footer>
+    </div>
+    <script src="js/app.js"></script>
+</body>
+</html>
