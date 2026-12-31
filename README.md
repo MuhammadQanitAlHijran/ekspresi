@@ -1,6 +1,6 @@
 # AURA - Real-Time Facial Expression Analyzer
 
-A premium portfolio web application for real-time facial expression detection using a Custom CNN model trained on the FER-2013 dataset.
+A portfolio web application for real-time facial expression detection using a Custom CNN model trained on the FER-2013 dataset.
 
 ![Python](https://img.shields.io/badge/Python-3.10+-blue?logo=python)
 ![TensorFlow](https://img.shields.io/badge/TensorFlow-2.18-orange?logo=tensorflow)
@@ -9,11 +9,12 @@ A premium portfolio web application for real-time facial expression detection us
 ## ✨ Features
 
 - **Real-time Webcam Detection** — Live facial expression analysis via browser webcam
-- **Image Upload** — Drag & drop or browse image files for analysis
+- **Image Upload** — Drop or choose a photo, take a snapshot, or try the sample photo
 - **7 Emotion Classes** — Angry, Disgust, Fear, Happy, Neutral, Sad, Surprise
-- **Bounding Box Overlay** — Visual face detection with glowing bounding boxes
-- **Confidence Bars** — Animated probability visualization for all emotions
-- **Premium UI** — Glassmorphism design with dark theme and neon accents
+- **Drawn Face** — A large face that blends all seven scores, so a mixed reading looks mixed
+- **Bounding Box Overlay** — A box and label on every detected face; the largest one is read
+- **Confidence Bars** — Animated score for each emotion
+- **One Colour per Emotion** — The whole page takes the colour of the reading
 
 ## 🏗️ Architecture
 
@@ -22,9 +23,10 @@ ekspresi/
 ├── app/
 │   ├── main.py              # FastAPI backend (prediction API + face detection)
 │   └── static/
-│       ├── index.html        # Main dashboard UI
-│       ├── css/style.css     # Glassmorphism design system
-│       └── js/app.js         # Webcam capture + API integration
+│       ├── index.html        # Page
+│       ├── css/style.css     # Layout and emotion colours
+│       ├── js/app.js         # Drawn face, camera, photo and API calls
+│       └── fonts/            # Anybody, Instrument Sans (OFL)
 ├── best_model.keras          # Trained CNN model (not included, see below)
 ├── eksppresi.ipynb           # Training notebook (FER-2013)
 └── .gitignore
@@ -35,7 +37,7 @@ ekspresi/
 ### Prerequisites
 
 ```bash
-pip install fastapi uvicorn tensorflow opencv-python pillow numpy
+pip install fastapi uvicorn tensorflow opencv-python pillow numpy python-multipart
 ```
 
 ### Download Model
@@ -52,23 +54,21 @@ uvicorn app.main:app --reload --port 8000
 
 Then open **http://127.0.0.1:8000** in your browser.
 
-> **Note:** If the model file is not found, the app runs in **Demo Mode** with simulated predictions.
+> **Note:** If the model file is not found, the app runs in **Demo Mode** with random scores and says so on the page.
 
 ## 🧠 Model Details
 
 - **Architecture**: Custom CNN (6 Conv2D layers + BatchNorm + Dropout)
 - **Input**: 48×48 Grayscale images
 - **Dataset**: FER-2013 (28,709 training images, 7,178 test images)
-- **Validation Accuracy**: ~64.5%
+- **Validation Accuracy**: ~64.5% (on 1,432 of the test images)
 - **Parameters**: ~1.4M trainable
 
 ## 📸 Screenshots
 
-The application features a modern dark-themed dashboard with:
-- Live/Demo status indicators
-- Tab-based input switching (Webcam / Upload)
-- Emotion probability map with animated progress bars
-- Real-time face detection with glowing bounding boxes
+![A reading of Neutral at 72%](docs/aura-reading.jpg)
+
+![The seven expressions the drawn face can show](docs/aura-expressions.jpg)
 
 ## 🛠️ Tech Stack
 
@@ -78,8 +78,7 @@ The application features a modern dark-themed dashboard with:
 | ML Framework | TensorFlow / Keras |
 | Face Detection | OpenCV Haar Cascade |
 | Frontend | HTML5, CSS3, JavaScript |
-| Fonts | Outfit, Plus Jakarta Sans |
-| Icons | Font Awesome 6 |
+| Fonts | Anybody, Instrument Sans (served locally) |
 
 ## 📝 License
 
